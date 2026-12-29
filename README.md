@@ -55,7 +55,7 @@ described in the `README.md` file therein.
 
 ## Author
 
-- Andrew R. Winters (Linköping University, Sweden)
+Andrew R. Winters (Linköping University, Sweden)
 
 ## License
 
