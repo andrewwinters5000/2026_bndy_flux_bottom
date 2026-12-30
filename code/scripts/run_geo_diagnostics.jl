@@ -7,6 +7,7 @@
 #   output: out/geodiag_<variant>_A<A0>/energy.dat, summary.txt
 using Trixi, OrdinaryDiffEqLowStorageRK, TrixiShallowWater, Printf
 const REPO = normpath(joinpath(@__DIR__, ".."))
+
 variant = ARGS[1]
 a0 = length(ARGS) >= 2 ? parse(Float64, ARGS[2]) : 0.5
 tend = length(ARGS) >= 3 ? parse(Float64, ARGS[3]) : 100.0
@@ -14,6 +15,7 @@ outdir = joinpath(REPO, "out", "geodiag_$(variant)_A$(a0)"); mkpath(outdir)
 elixir = joinpath(REPO, "elixirs", variant == "switch" ?
                   "elixir_shallowwater_geostrophic_adjustment_nonlinear_bcs_with_bottom_switch.jl" :
                   "elixir_shallowwater_geostrophic_adjustment_nonlinear_bcs_with_bottom.jl")
+
 src = read(elixir, String)
 @assert occursin("const A_0 = 0.5", src)
 src = replace(src, "const A_0 = 0.5" => "const A_0 = $a0")
@@ -41,6 +43,7 @@ function diag!(u_ode)
         end
     end
 end
+
 energy_hist = Tuple{Float64,Float64}[]
 function diag_affect!(i)
     diag!(i.u)
@@ -49,6 +52,7 @@ function diag_affect!(i)
     end
     u_modified!(i, false)
 end
+
 diag_cb = DiscreteCallback((u, t, i) -> true, diag_affect!, save_positions = (false, false))
 u0 = copy(ode.u0)
 sol = solve(ode, CarpenterKennedy2N54(williamson_condition = false); dt = 1.0, adaptive = false,
@@ -56,6 +60,7 @@ sol = solve(ode, CarpenterKennedy2N54(williamson_condition = false); dt = 1.0, a
 open(joinpath(outdir, "energy.dat"), "w") do io
     for (t, e) in energy_hist; println(io, t, " ", e); end
 end
+
 s = @sprintf("""variant=%s A0=%g retcode=%s t_final=%.4f
 min h = %.6f  max |v| = %.6f  max Fr = %.6f
 boundary node samples with v_n < 0: %d / %d  (most negative v_n = %.6f)

@@ -15,25 +15,30 @@
 # Run with ONE thread: with several threads the positivity limiter fails on Apple Silicon
 # ("cfunction: closures are not supported on this platform").
 using Trixi, TrixiShallowWater, OrdinaryDiffEqSSPRK, Printf
+
 const REPO = normpath(joinpath(@__DIR__, ".."))
 variant = ARGS[1]; ncells = length(ARGS) > 1 ? parse(Int, ARGS[2]) : 32
 outdir = joinpath(REPO, "out", "island_$(variant)" * (ncells == 32 ? "" : "_n$ncells")); mkpath(outdir)
 src = read(joinpath(REPO, "elixirs", "elixir_shallowwater_split_island_nonlinear_bcs_wet_dry.jl"), String)
+
 function swap!(old, new)
     @assert count(old, src) == 1 "pattern not found exactly once: $old"
     global src = replace(src, old => new)
 end
+
 ncells == 32 || swap!("trees_per_dimension = (32, 32)", "trees_per_dimension = ($ncells, $ncells)")
 if variant == "ref"
     swap!("coordinates_min = (-1.0, -1.0)", "coordinates_min = (-4.0, -4.0)")
     swap!("coordinates_max = (1.0, 1.0)", "coordinates_max = (4.0, 4.0)")
     swap!("trees_per_dimension = ($ncells, $ncells)", "trees_per_dimension = ($(4ncells), $(4ncells))")
 end
+
 if occursin("curved", variant)
     swap!("mesh = P4estMesh(trees_per_dimension, polydeg = 1, initial_refinement_level = 0,\n                 coordinates_min = coordinates_min, coordinates_max = coordinates_max,",
           "mapping_curved(xi, eta) = SVector(xi + 0.05 * (1 + xi) * sinpi(2 * eta), eta)\n" *
           "mesh = P4estMesh(trees_per_dimension, polydeg = 4, initial_refinement_level = 0,\n                 mapping = mapping_curved,")
 end
+
 startswith(variant, "rest") && swap!("const H_COLUMN = 1.4", "const H_COLUMN = H_STILL")
 startswith(variant, "sealevel") && swap!("const DATUM_SHIFT = 0.0", "const DATUM_SHIFT = -0.4")
 variant == "sealevel" && swap!("const B_REF = 0.0", "const B_REF = -0.3")
@@ -46,6 +51,7 @@ write(joinpath(outdir, "elixir.jl"), src)
 # novel boundary condition that also records the regimes and the slack of the entropy bound
 const REGIME = zeros(Int, 5)   # supercritical outflow, sub. outflow, sub. inflow, super. inflow, dry
 const SLACK = Ref(Inf)
+
 @inline function boundary_condition_recorded(u, normal, x, t, sf, equations)
     s = Trixi.norm(normal); n1, n2 = normal[1] / s, normal[2] / s
     _, slack = novel_boundary_flux(u, boundary_data_split_island(x, t, equations), n1, n2, equations)
@@ -63,6 +69,7 @@ u0 = copy(Trixi.wrap_array_native(ode.u0, semi))
 open(joinpath(outdir, "coords.bin"), "w") do io
     write(io, Int64(length(els)), X[1, :, :, els], X[2, :, :, els], u0[4, :, :, els])
 end
+
 fio = open(joinpath(outdir, "fields.bin"), "w")
 snap_times = collect(0:0.1:3); next = Ref(1); t0 = time()
 function record!(integrator)
@@ -73,6 +80,7 @@ function record!(integrator)
     end
     u_modified!(integrator, false)
 end
+
 rec = DiscreteCallback((u, t, i) -> true, record!, save_positions = (false, false),
                        initialize = (c, u, t, i) -> record!(i))
 status = try
@@ -83,6 +91,7 @@ status = try
 catch err
     "status=crashed after t=$(snap_times[next[] - 1]) ($(first(split(sprint(showerror, err), '\n'))))"
 end
+
 close(fio)
 s = "variant=$variant cells=$ncells $status" * (bc == "boundary_condition_recorded" ?
     " regimes(sup.out,sub.out,sub.in,sup.in)=$(REGIME[1:4]) dry=$(REGIME[5]) min_slack=$(SLACK[])" : "") *

@@ -44,5 +44,6 @@ for variant in ("novel", "wall", "exact_metrics")
     l2 = sqrt.(Trixi.integrate((u, equations) -> Trixi.SVector(u[1]^2, u[2]^2, u[3]^2), sol.u[end] .- u0, semi))
     push!(lines, @sprintf("%-13s  %.1e  %.1e  %.1e  %.1e  %.1e  %.1e  %.1e", variant, metric_error, linf..., l2...))
 end
+
 foreach(println, lines)
 write(joinpath(outdir, "errors.txt"), join(lines, "\n") * "\n")

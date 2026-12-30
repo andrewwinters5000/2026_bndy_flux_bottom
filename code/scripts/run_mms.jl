@@ -17,6 +17,7 @@ mkpath(outdir)
 const CODE = joinpath(REPO, "elixirs")
 H0val = regime == "sub" ? 5.0 : parse(Float64, get(ENV, "H0SUPER", "0.5"))
 A0val = regime == "sub" ? 1.0 : H0val / 5
+
 trixi_include(joinpath(CODE, "elixir_shallowwater_novel_fluxes_with_bottom.jl");
               equations = ShallowWaterEquations2D(gravity = 9.81, H0 = H0val), A0 = A0val,
               mesh_file = joinpath(CODE, "mesh_swe_channel_wiggles.inp"),
@@ -31,6 +32,7 @@ function bc_supercritical_outflow_fixed(u_inner, normal_direction::AbstractVecto
     return Trixi.flux(u_inner, normal_direction, equations),
            nonconservative_flux_function(u_inner, u_inner, normal_direction, equations)
 end
+
 # Classic (linear analysis) boundary states sent into a Riemann solver
 function make_classic(flux_fn)
     sub_out = function (u_inner, nd::AbstractVector, x, t, sff, equations::ShallowWaterEquations2D)
@@ -77,6 +79,7 @@ else
     bc_in  = regime == "sub" ? sub_in : super_in
     bc_out = regime == "sub" ? sub_out : bc_supercritical_outflow_fixed
 end
+
 bcs = Dict(:Left => boundary_condition_slip_wall, :Right => boundary_condition_slip_wall,
            :Bottom => monitored(bc_in, :Bottom), :Top => monitored(bc_out, :Top))
 solver = DGSEM(polydeg = 5, surface_flux = (interior, flux_nonconservative_wintermeyer_etal),
@@ -98,6 +101,7 @@ function err_extra(u_ode, t)
     end
     push!(errs, (t, sqrt(s / length(u[1, :, :, :]))))
 end
+
 snapio = open(joinpath(outdir, "snapshots.bin"), "w")
 rec = Recorder([0.0, 2.0, 4.0, 4.1, 6.0, 8.0, 11.0], 1, snapio, NTuple{2,Float64}[],
                similar(ode.u0), 0.0, err_extra)
@@ -110,6 +114,7 @@ try
 catch e
     global status = "crashed: $(typeof(e))"; showerror(stderr, e); println(stderr)
 end
+
 # always store the last valid state (for crashed runs this is the state just before the crash)
 write_snapshot(snapio, rec.last_u, semi, rec.last_t); close(snapio)
 open(joinpath(outdir, "energy.dat"), "w") do io; for (t, e) in rec.energy; println(io, t, " ", e); end; end

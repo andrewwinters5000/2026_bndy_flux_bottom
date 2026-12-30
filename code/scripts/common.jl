@@ -29,6 +29,7 @@ mutable struct Recorder
     energy::Vector{NTuple{2,Float64}}; last_u::Vector{Float64}; last_t::Float64
     extra::Function   # extra per-step diagnostic f(u_ode, t)
 end
+
 function recorder_callback(rec::Recorder, semi; energy_dt = 0.05)
     condition(u, t, integrator) = true
     function affect!(integrator)
@@ -45,6 +46,7 @@ function recorder_callback(rec::Recorder, semi; energy_dt = 0.05)
     end
     DiscreteCallback(condition, affect!, save_positions = (false, false))
 end
+
 function write_snapshot(io, u_ode, semi, t)
     h, v1, v2 = primitive_fields(u_ode, semi)
     write(io, Float64(t), h, v1, v2); flush(io)
