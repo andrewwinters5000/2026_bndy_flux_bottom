@@ -1,7 +1,7 @@
 # Provably stable open boundaries for shallow water flows over variable bathymetry
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-success.svg)](https://opensource.org/licenses/MIT)
-<!-- [![DOI](https://zenodo.org/badge/1055028019.svg)](https://doi.org/10.5281/zenodo.17533030) -->
+[![DOI](https://zenodo.org/badge/github/1517049391.svg)](https://doi.org/10.5281/zenodo.25801220)
 
 This repository contains information and code to reproduce the results presented in the
 article
@@ -26,7 +26,7 @@ use the implementations provided here, please **also** cite this repository as
   author={Winters, Andrew R},
   year={2026},
   howpublished={\url{https://github.com/andrewwinters5000/2026_bndy_flux_bottom}},
-  doi={TODO}
+  doi={10.5281/zenodo.25801220}
 }
 ```
 
