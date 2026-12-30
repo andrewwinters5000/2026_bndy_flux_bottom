@@ -27,6 +27,7 @@ function read_mms(dir)
     up(v) = to_uniform(v, n, ne, M)
     return (; n, ne, x = up(x), y = up(y), b = up(b), snaps = [(t, up(h)) for (t, h) in snaps])
 end
+
 const F = uniform_faces(M, 140)
 const EP = edge_paths(M, 140)
 function edges2d(d)
@@ -36,6 +37,7 @@ function edges2d(d)
     end
     segs
 end
+
 function field_plot(file, d, val, crange; label = L"\text{total water height } H", zoom = nothing, fmt = "{:.3f}", cmap = CMAP, clip = true)
     fig = Figure(size = (660, 640), fontsize = 18, figure_padding = 2)
     ax = Axis(fig[2, 1], aspect = DataAspect()); hidedecorations!(ax); hidespines!(ax)
@@ -59,6 +61,7 @@ function field_plot(file, d, val, crange; label = L"\text{total water height } H
     rowgap!(fig.layout, 4)
     save(file, fig, px_per_unit = 2)
 end
+
 # 3D extrusion: water surface z = s*H above the bottom z = s*b.
 # The scene and the colorbars are rendered separately, trimmed, and composed with ImageMagick.
 function extrusion_plot(file, d, H, crange; s = 10.0, brange = (0.0, 0.13), azimuth = 1.42pi, elevation = 0.16pi)
@@ -94,8 +97,10 @@ end
 
 findsnap(d, t) = findfirst(s -> s[1] >= t - 1e-2, d.snaps)
 crashed(dir) = occursin("crashed", read(joinpath(D, dir, "summary.txt"), String))
+
 sub = (("mms_sub_novel", "novel_ec"), ("mms_sub_hll", "hll_hll"), ("mms_sub_hll_ec", "hll_ec"),
        ("mms_sub_llf", "llf_llf"), ("mms_sub_llf_ec", "llf_ec"))
+
 if ONLY in ("all", "2d")
     d = read_mms("mms_sub_novel")
     field_plot(joinpath(OUT, "mms_bottom.png"), d, d.b, (0.0, 0.13); label = L"\text{bottom topography } b", cmap = CMAP_B, fmt = "{:.2f}", clip = false)
@@ -113,6 +118,7 @@ if ONLY in ("all", "2d")
         @printf("super %-8s t=%.3f  H in [%.5f, %.5f]\n", tag, dd.snaps[k][1], extrema(H)...)
     end
 end
+
 if ONLY in ("all", "3d")
     for (dir, tag) in sub
         dd = read_mms(dir); c = crashed(dir)
@@ -120,6 +126,7 @@ if ONLY in ("all", "3d")
         extrusion_plot(joinpath(OUT, "mms3d_sub_$(tag).png"), dd, dd.snaps[k][2] .+ dd.b, (0.25, 0.31))
     end
 end
+
 # ---------------- discrete L2 error of H over time
 if ONLY in ("all", "2d")
     rd(f) = (l = [parse.(Float64, split(s)) for s in eachline(f)]; (first.(l), last.(l)))

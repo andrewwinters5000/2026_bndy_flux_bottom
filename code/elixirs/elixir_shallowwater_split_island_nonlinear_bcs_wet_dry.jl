@@ -42,12 +42,12 @@ end
 initial_condition = initial_condition_split_island
 
 ###############################################################################
-# Novel boundary flux for all flow regimes in the compact form of the paper,
-#   F* = F_n + 2 N^T M^{-T} S T I^- sqrt|Lambda| (sqrt|Lambda| W^- - G).
-# It is identical to the explicit subcritical outflow, subcritical inflow and supercritical inflow
-# fluxes, but has no division by the total water height, and |lambda^ext| is a true modulus such
-# that the internal and external states may be in different regimes. The regime is selected
-# pointwise from the internal eigenvalues.
+# Novel boundary flux for all flow regimes in the matrix form of the paper,
+#   F* = F_n + 2 M^{-T} N^T S T I^- sqrt|Lambda| (sqrt|Lambda| W^- - G),
+# with all matrix products written out. It is identical to the explicit subcritical outflow,
+# subcritical inflow and supercritical inflow fluxes. As |lambda^ext| is a true modulus, the internal
+# and external states may be in different regimes. The regime is selected pointwise from the
+# internal eigenvalues.
 #
 # Returns the flux in the unit normal direction and the slack V^T(F* - F_n) + F^eps_n + G^T G of the
 # entropy bound, which is nonnegative by construction.

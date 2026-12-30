@@ -1,5 +1,6 @@
 # Lagrange interpolation from the LGL nodes of each DG element onto a uniform grid of m×m points
 using LinearAlgebra
+
 function lgl_nodes(n)                       # n points, increasing in [-1, 1]
     N = n - 1; x = -cos.(pi .* (0:N) ./ N)
     for _ in 1:100                           # Newton on (1-x^2) P_N'(x) via Legendre recursion
@@ -11,6 +12,7 @@ function lgl_nodes(n)                       # n points, increasing in [-1, 1]
     end
     return x
 end
+
 function interp_matrix(xn, xu)               # barycentric Lagrange interpolation
     w = [1 / prod(xn[j] - xn[k] for k in eachindex(xn) if k != j) for j in eachindex(xn)]
     L = zeros(length(xu), length(xn))
@@ -21,6 +23,7 @@ function interp_matrix(xn, xu)               # barycentric Lagrange interpolatio
     end
     return L
 end
+
 # vals: vector ordered (i, j, element), i fastest; returns the same layout on the m×m uniform grid
 function to_uniform(vals, n, ne, m)
     L = interp_matrix(lgl_nodes(n), collect(range(-1, 1, length = m)))
@@ -28,6 +31,7 @@ function to_uniform(vals, n, ne, m)
     for el in 1:ne; out[:, :, el] .= L * V[:, :, el] * L'; end
     return vec(out)
 end
+
 # triangles of the uniform grid and element boundary polylines
 function uniform_faces(m, ne)
     F = Makie.GeometryBasics.TriangleFace{Int}[]
@@ -38,6 +42,7 @@ function uniform_faces(m, ne)
     end
     return F
 end
+
 function edge_paths(m, ne)
     paths = Vector{Vector{Int}}()
     for el in 1:ne
