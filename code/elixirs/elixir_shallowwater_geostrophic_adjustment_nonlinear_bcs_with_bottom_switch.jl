@@ -14,7 +14,7 @@ coordinates_min = (-10.0, -10.0)
 coordinates_max = (10.0, 10.0)
 
 # Parameters of the test case
-const H_BACKGROUND = 1.0  # background total water height H = h + b (lake at rest level)
+const H_BACKGROUND = 1.0  # background total water height H = h + b (lake-at-rest level)
 const B_MAX = 0.2         # bottom rises linearly in x from 0 at x = -10 to B_MAX at x = 10
 const A_0 = 0.5           # amplitude of the elliptical perturbation; set A_0 = 0.0 to run a
                           # lake at rest test (well-balancedness incl. the open boundaries)

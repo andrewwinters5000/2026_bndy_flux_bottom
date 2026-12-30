@@ -12,10 +12,10 @@ using TrixiShallowWater
 
 equations = ShallowWaterEquations2D(gravity = 9.81, H0 = 1.4)
 
-const H_STILL = 0.4        # still water level away from the column (measured from the datum b = 0)
-const H_COLUMN = 1.4       # total water height of the column; H_COLUMN = H_STILL is a lake at rest
-const DATUM_SHIFT = 0.0    # added to b and H; -0.4 measures all heights from the still water level
-const B_REF = 0.0          # reference level used inside the boundary flux; needs B_REF <= b on the boundary
+const H_STILL = 0.4     # still water level away from the column (measured from the datum b = 0)
+const H_COLUMN = 1.4    # total water height of the column; H_COLUMN = H_STILL is a lake at rest
+const DATUM_SHIFT = 0.0 # added to b and H; -0.4 measures all heights from the still water level
+const B_REF = 0.0       # reference level used inside the boundary flux; needs B_REF <= b on the boundary
 
 @inline function bottom_split_island(x)
     return max(0.1, 1 - 4 * sqrt(x[1]^2 + x[2]^2), 1 - 2 * sqrt((x[1] - 1)^2 + x[2]^2))
