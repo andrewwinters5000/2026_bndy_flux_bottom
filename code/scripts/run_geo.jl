@@ -13,7 +13,7 @@
 using Trixi, TrixiShallowWater, OrdinaryDiffEqLowStorageRK, Printf
 const REPO = normpath(joinpath(@__DIR__, ".."))
 variant = ARGS[1]
-outdir = length(ARGS) >= 2 ? ARGS[2] : joinpath(REPO, "out", "geo_$(variant)"); mkpath(outdir)
+outdir = length(ARGS) >= 2 ? abspath(ARGS[2]) : joinpath(REPO, "out", "geo_$(variant)"); mkpath(outdir)
 const FIXDT = parse(Float64, get(ENV, "FIXDT", "0.01"))
 const CODE = joinpath(REPO, "elixirs")
 
