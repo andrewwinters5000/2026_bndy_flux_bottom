@@ -11,7 +11,7 @@ article
   author={Winters, Andrew R},
   year={2026},
   month={12},
-  eprint={TODO},
+  eprint={2612.49097},
   eprinttype={arxiv},
   eprintclass={math.NA}
 }
